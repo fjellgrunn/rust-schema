@@ -73,6 +73,15 @@ fn int(x: &V) -> Option<i64> {
     let n = x.as_f64()?;
     (n.fract() == 0.0 && n.abs() <= MAX as f64).then_some(n as i64)
 }
+// Applied after validation so fractions and out-of-range numbers never get rounded.
+fn canonical(x: &V) -> V {
+    match x {
+        V::Array(a) => V::Array(a.iter().map(canonical).collect()),
+        V::Object(m) => V::Object(m.iter().map(|(k, v)| (k.clone(), canonical(v))).collect()),
+        V::Number(n) if n.is_f64() => int(x).map(V::from).unwrap_or_else(|| x.clone()),
+        _ => x.clone(),
+    }
+}
 fn integer(x: &V) -> Result<i64> {
     int(x).ok_or(DOMAIN)
 }
@@ -182,7 +191,7 @@ pub fn domain(x: &V) -> Result<Domain> {
             )?;
         }
     }
-    Ok(Domain(x.clone()))
+    Ok(Domain(canonical(x)))
 }
 /// Collision-free compact key token, retaining types and the complete path.
 pub fn identity(x: &V) -> Result<String> {
@@ -214,7 +223,7 @@ pub fn parent(x: &V) -> Result<Option<V>> {
     if path.len() > 1 {
         p["loc"] = json!(&path[1..])
     }
-    Ok(Some(p))
+    Ok(Some(canonical(&p)))
 }
 pub fn key(d: &Domain, x: &V) -> Result<V> {
     identity(x)?;
@@ -232,7 +241,7 @@ pub fn key(d: &Domain, x: &V) -> Result<V> {
             KEY,
         )?;
     }
-    Ok(x.clone())
+    Ok(canonical(x))
 }
 fn scalar(f: &V, x: &V) -> bool {
     if x.is_null() {
@@ -280,7 +289,7 @@ pub fn item(d: &Domain, x: &V) -> Result<V> {
             )?;
         }
     }
-    Ok(x.clone())
+    Ok(canonical(x))
 }
 /// Check a closed set. For one authorized row use [item].
 pub fn snapshot(d: &Domain, raw: &V) -> Result<Vec<V>> {

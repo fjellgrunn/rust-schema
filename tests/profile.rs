@@ -87,3 +87,21 @@ fn leap_and_optional() {
     row["events"]["deleted"]["at"] = json!("1900-02-29T23:59:59.123Z");
     assert!(item(&d, &row).is_err());
 }
+
+#[test]
+fn integral_values_have_one_representation() {
+    let d = domain(&read("ledger")).unwrap();
+    let mut row = read("ledger-items")[2].clone();
+    let original = row.clone();
+    row["key"]["pk"] = json!(-0.0);
+    row["amountMinor"] = json!(-1250.0);
+    assert_eq!(key(&d, &row["key"]).unwrap(), original["key"]);
+    assert_eq!(item(&d, &row).unwrap(), original);
+    assert_eq!(
+        parent(&json!({"kt":"child","pk":"u","loc":[{"kt":"root","lk":-0.0}]}))
+            .unwrap()
+            .unwrap()["pk"],
+        json!(0)
+    );
+    assert!(row["key"]["pk"].is_f64());
+}

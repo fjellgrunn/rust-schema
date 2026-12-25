@@ -1,0 +1,65 @@
+{
+  "format": "fjell.agent/1",
+  "id": "rust-schema",
+  "title": "Portable schema",
+  "role": "schema",
+  "language": "rust",
+  "distribution": {
+    "name": "fjell-schema",
+    "channel": "source",
+    "version": "0.1.0",
+    "entry": "AGENTS.md"
+  },
+  "decision": {
+    "when": "Different consumers must agree on the complete Item, the smaller view allowed on screen and the fields that may flow back.",
+    "skip": "A private type inside one module can often stay a native type. Add a domain when another boundary must enforce it.",
+    "boundary": "A view deliberately omits information. Replacing the full record with a view destroys data even when all visible fields look right."
+  },
+  "integration": {
+    "surface": [
+      "Domain",
+      "domain",
+      "key",
+      "item",
+      "project",
+      "patch"
+    ],
+    "approach": "Build a validated Domain from a JSON value, then validate the complete Item. Compare a projected view with the result of applying a permitted patch to the original complete value.",
+    "discovery": "Use Cargo.lock and cargo metadata to locate the selected crate source. Check the Git revision and active features, including transitive features."
+  },
+  "exercise": {
+    "task": "Describe a numeric entry ID, its account owner, an amount and a private note. Read a complete Item, project the allowed fields and edit only the amount.",
+    "accept": "The public view contains the permitted fields. Applying the permitted edit to the original retains its private note and identity.",
+    "reject": "Submit a patch that supplies an owner or a private field outside the view. The request must fail before any write.",
+    "report": "Return the domain version, permitted field names and comparisons of the full record before and after the edit."
+  },
+  "evidence": {
+    "repository": "https://github.com/fjellgrunn/rust-schema",
+    "revision": "83c2099ba65be7fe972e04da649d022b0119ef9b",
+    "referenceVersion": "0.1.0",
+    "path": "tests/profile.rs",
+    "sha256": "162e179c1f16204f1360b69b4ce4a68858d4ec04c8ff86dafe13a3b972703931",
+    "url": "https://github.com/fjellgrunn/rust-schema/blob/83c2099ba65be7fe972e04da649d022b0119ef9b/tests/profile.rs",
+    "requirements": "Use Rust 1.89+ and the checked lockfile. Inspect feature flags and ignored cases. Test optional drivers independently.",
+    "sourceCommands": [
+      "cargo test --locked --test profile"
+    ]
+  },
+  "related": [
+    "rust-types",
+    "rust-validation",
+    "rust-sync"
+  ],
+  "reading": {
+    "integration": "agent/use.md",
+    "test": "agent/verify.md",
+    "workflow": "agent/SKILL.md",
+    "api": "agent/api.md"
+  },
+  "permissions": {
+    "instructions": "advisory",
+    "externalWrites": false,
+    "productionData": false,
+    "exampleData": "synthetic"
+  }
+}

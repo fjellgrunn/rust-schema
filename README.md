@@ -1,4 +1,10 @@
+[![Fjell Schema · Rust. Describe a portable Item.](https://raw.githubusercontent.com/fjellgrunn/.github/852d51c72c2be6148576036a765d66b113c54f45/art/rust-schema.jpg)](https://getfjell.com/schema.html?language=rust)
+
+[Field guide](https://getfjell.com/schema.html?language=rust) · [Diagram](https://getfjell.com/diagrams.html?language=rust#flow-schema) · [Connections](https://getfjell.com/architecture.html?language=rust#part-schema) · [Playbook](https://github.com/fjellgrunn/rust-schema/blob/83c2099ba65be7fe972e04da649d022b0119ef9b/docs/playbooks.md) · [For agents](https://getfjell.com/agents.html)
+
 # Fjell Schema · Rust
+
+> Describe what a complete record must contain. Try a missing required field and a reference to an independent record.
 
 Define an Item once. Validate its exact wire shape, local identifier type,
 owner chain, independent references and permitted views. The same domain and

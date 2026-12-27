@@ -1,14 +1,24 @@
-[![Fjell Schema · Rust. Describe a portable Item.](https://raw.githubusercontent.com/fjellgrunn/.github/852d51c72c2be6148576036a765d66b113c54f45/art/rust-schema.jpg)](https://getfjell.com/schema.html?language=rust)
+# fjell-schema · Rust
 
-[Field guide](https://getfjell.com/schema.html?language=rust) · [Diagram](https://getfjell.com/diagrams.html?language=rust#flow-schema) · [Connections](https://getfjell.com/architecture.html?language=rust#part-schema) · [Playbook](https://github.com/fjellgrunn/rust-schema/blob/83c2099ba65be7fe972e04da649d022b0119ef9b/docs/playbooks.md) · [For agents](https://getfjell.com/agents.html)
+Describe an Item domain in Rust. Validate typed keys and Items, produce a field projection and apply a permitted patch.
 
-# Fjell Schema · Rust
+[Source release 0.1.0](https://github.com/fjellgrunn/rust-schema/tree/83c2099ba65be7fe972e04da649d022b0119ef9b) · [Tests](tests) · [Integration checks](docs/playbooks.md)
 
-> Describe what a complete record must contain. Try a missing required field and a reference to an independent record.
+## Validate a record and its references
 
-Define an Item once. Validate its exact wire shape, local identifier type,
-owner chain, independent references and permitted views. The same domain and
-acceptance cases run natively in TypeScript, Python and Rust.
+Declare an entry’s ID type, required parent path, fields and reference to a merchant. Validate the full snapshot before import. Return just the permitted fields to a client and use a patch when the client lacks a complete Item.
+
+**Public API** · `Domain`, `domain`, `key`, `item`, `project`, `patch`
+
+## Install in an application
+
+Use Rust 1.89 or later with Git. Add this line under `[dependencies]` in `Cargo.toml`.
+
+```toml
+fjell-schema = { git = "https://github.com/fjellgrunn/rust-schema", rev = "83c2099ba65be7fe972e04da649d022b0119ef9b" }
+```
+
+[API reference](https://getfjell.com/schema.html?language=rust) · [Diagram](https://getfjell.com/diagrams.html?language=rust#flow-schema) · [Dependencies](https://getfjell.com/architecture.html?language=rust#part-schema)
 
 **Source release 0.1.0** · [Specification](https://github.com/fjellgrunn/specification) · [Conformance](https://github.com/fjellgrunn/conformance) · [Playbook](docs/playbooks.md) · [Agent guide](AGENTS.md) · [TypeScript](https://github.com/fjellgrunn/schema) · [Python](https://github.com/fjellgrunn/python-schema)
 
@@ -33,7 +43,7 @@ let edited = patch(&d, &rows[2], &json!({"category":"rail"}), &["category"])?;
 
 Inputs are `serde_json::Value`. See [the complete example](examples/demo.rs).
 
-## Which check belongs where?
+## Validation order
 
 | Boundary | Function | Guarantee |
 | --- | --- | --- |
@@ -56,7 +66,5 @@ This opt-in subset of Fjell 5 uses required scalar fields and key-only
 references. It deliberately rejects populated relationships and unknown fields.
 See [Cup](fixtures/cup.json), [Ledger](fixtures/ledger.json) and the
 [shared positive and negative cases](fixtures/cases.json).
-
-
 
 The synthetic Cup and Ledger records are adapted from [example-team](https://github.com/fjellgrunn/example-team/tree/785acd728d555d5a5e91841f5bb22b3ba64e72cc/fixtures) under Apache-2.0.
